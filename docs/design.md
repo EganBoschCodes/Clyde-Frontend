@@ -26,7 +26,7 @@ Where the code is inconsistent, this doc states the dominant pattern and flags t
 1. **Phone-first.** Design at 390px wide, and make everything work at 360px minimum. Desktop is a widened phone layout, not a separate design.
 2. **Thumb reach.** Primary navigation is a bottom tab bar on phones. Frequent controls (power, brightness) sit in the card, not behind menus. Rarely used controls (routine choice, light detail) open a bottom sheet.
 3. **Most frequent action first.** In every card the order is: name, power, brightness, then secondary actions (routines, events). Do not add a control above power.
-4. **Color means light.** Saturated color appears only where it is real light output: the room glow, the dim fill, the power button when on, light swatches. All other chrome (tabs, buttons, focus rings, selected states) is neutral grayscale. The accent is a neutral off-white, not a hue. *Seasonal exception (Christmas):* surfaces are tinted evergreen and the accent is warm cream-gold; red, green and gold appear only in decoration (`festive*` tokens), never to signal state.
+4. **Color means light.** Saturated color appears only where it is real light output: the room glow, the dim fill, the power button when on, light swatches. All other chrome (tabs, buttons, focus rings, selected states) is neutral grayscale. The accent is a neutral off-white, not a hue. *Seasonal exception (Christmas):* while the Christmas theme is active, surfaces are tinted evergreen and the accent is warm cream-gold; red, green and gold appear only in decoration (`festive*` tokens), never to signal state. See [Christmas theme](#christmas-theme).
 5. **Dark theme only.** The app declares `color-scheme: dark`; there is no light theme. Surfaces step up in lightness for elevation.
 6. **Honest state.** UI shows what the lights are actually doing (live glow from real output), not what was last requested. Pending and error states are always visible.
 7. **Never use `window.confirm`.** Destructive actions confirm inline.
@@ -36,6 +36,12 @@ Where the code is inconsistent, this doc states the dominant pattern and flags t
 ## Theme tokens
 
 Import `theme` from `@/styles/theme` and use tokens in styled-components. Do not hardcode colors, spacing, or radii in components.
+
+Palette colors (and `shadow.glow`) are CSS variables (`var(--color-…)`), defined in `globals.css`: the neutral palette on `:root`, the Christmas palette under `html[data-holiday='christmas']`. Use tokens only in CSS, never as JS color values (no hex math, no SVG presentation attributes), and add any new palette token to both blocks.
+
+### Christmas theme
+
+A per-device setting (cookie `christmas_theme`: `auto`, `on`, `off`; default `auto`). Auto is on during December, using the Pi's local date. The root layout reads it with `lib/holiday/readHolidaySetting` and sets `data-holiday="christmas"` on `<html>` (and the matching viewport `themeColor`), so the right palette is there on first paint. The control is `HolidayThemeSetting` at the bottom of Home (a three-option radiogroup); `lib/holiday/saveHolidayMode` writes the cookie and flips the attribute instantly, then the page refreshes. Decorations (`Snowfall`, the brand tree, the nav pinstripe) are always mounted but hidden by CSS unless `CHRISTMAS_SELECTOR` matches.
 
 ### Colors
 
@@ -112,7 +118,7 @@ Z-index layers: `banner` 9, `nav` 10, `statusBar` 20, `sheet` 30.
 
 ### AppShell (`src/app/_components/AppShell`)
 
-Rendered once in the root layout inside `RealtimeProvider`. It mounts, in order: the seasonal `Snowfall` layer (fixed, `zIndex.snow` = -1 so it sits behind all content, `aria-hidden`, no pointer events, flakes hidden under reduced motion), a fixed `StatusBarBackdrop` (height = top safe-area inset, so content never shows under the iOS status bar), `AppNav`, the page, then the global `EventBanner` and `ConnectionPill`.
+Rendered once in the root layout inside `RealtimeProvider`. It mounts, in order: the seasonal `Snowfall` layer (shown only while the Christmas theme is active; fixed, `zIndex.snow` = -1 so it sits behind all content, `aria-hidden`, no pointer events, flakes hidden under reduced motion), a fixed `StatusBarBackdrop` (height = top safe-area inset, so content never shows under the iOS status bar), `AppNav`, the page, then the global `EventBanner` and `ConnectionPill`.
 
 ### Navigation (`AppNav`, tabs defined in `AppNav/tabs.tsx`)
 

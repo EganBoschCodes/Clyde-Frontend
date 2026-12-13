@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 
+import { HOLIDAY_ACTIVE_VALUE } from '@/lib/holiday/holidayMode';
+import { readHolidaySetting } from '@/lib/holiday/readHolidaySetting';
 import RealtimeProvider from '@/lib/realtime/RealtimeProvider';
 import StyledRegistry from '@/lib/styledRegistry';
 
@@ -23,21 +25,35 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'Bosch Home', statusBarStyle: 'black-translucent' },
 };
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  viewportFit: 'cover',
-  themeColor: '#06100b',
-  colorScheme: 'dark',
-};
+// Must match --color-background in globals.css for each palette
+const THEME_COLOR_NEUTRAL = '#050507';
+const THEME_COLOR_CHRISTMAS = '#06100b';
+
+export async function generateViewport(): Promise<Viewport> {
+  const { isActive } = await readHolidaySetting();
+  return {
+    width: 'device-width',
+    initialScale: 1,
+    viewportFit: 'cover',
+    themeColor: isActive ? THEME_COLOR_CHRISTMAS : THEME_COLOR_NEUTRAL,
+    colorScheme: 'dark',
+  };
+}
 
 interface RootLayoutProps {
   children: React.ReactNode;
 }
 
-export default function RootLayout({ children }: RootLayoutProps) {
+export default async function RootLayout({ children }: RootLayoutProps) {
+  const { isActive } = await readHolidaySetting();
+
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable}`}
+      data-holiday={isActive ? HOLIDAY_ACTIVE_VALUE : undefined}
+      suppressHydrationWarning
+    >
       <body>
         <StyledRegistry>
           <RealtimeProvider>

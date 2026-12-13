@@ -1,5 +1,6 @@
 import styled, { keyframes } from 'styled-components';
 
+import { CHRISTMAS_SELECTOR } from '@/lib/holiday/holidayMode';
 import { theme } from '@/styles/theme';
 
 const fall = keyframes`
@@ -9,6 +10,7 @@ const fall = keyframes`
 `;
 
 export const Layer = styled.div`
+  display: none;
   position: fixed;
   inset: 0;
   z-index: ${theme.zIndex.snow};
@@ -17,6 +19,10 @@ export const Layer = styled.div`
   background:
     radial-gradient(120% 60% at 50% -10%, rgba(63, 166, 106, 0.16), transparent 60%),
     radial-gradient(80% 40% at 100% 0%, rgba(224, 70, 78, 0.08), transparent 70%);
+
+  ${CHRISTMAS_SELECTOR} & {
+    display: block;
+  }
 
   @media (prefers-reduced-motion: reduce) {
     & > * {

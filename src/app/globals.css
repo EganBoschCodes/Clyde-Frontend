@@ -4,6 +4,54 @@
   box-sizing: border-box;
 }
 
+/* Neutral palette (default) */
+:root {
+  --color-background: #050507;
+  --color-surface: #0e0e12;
+  --color-surface-raised: #16161c;
+  --color-surface-hover: #1d1d25;
+  --color-surface-track: #23232c;
+  --color-border: #3f3f46;
+  --color-border-subtle: rgba(255, 255, 255, 0.08);
+  --color-divider: #27272a;
+  --color-text: #fafafa;
+  --color-text-muted: #a1a1aa;
+  --color-text-faint: #8b8b94;
+  --color-border-strong: #71717a;
+  --color-off-fill: #3a3a44;
+  --color-accent: #e4e4e7;
+  --color-accent-hover: #fafafa;
+  --color-accent-soft: rgba(255, 255, 255, 0.1);
+  --color-accent-text: #fafafa;
+  --color-on-accent: #09090b;
+  --color-scrim: rgba(5, 5, 7, 0.82);
+  --shadow-glow: 0 12px 40px -12px rgba(255, 255, 255, 0.25);
+}
+
+/* Christmas palette: set by the root layout (auto in December, or the user's setting) */
+html[data-holiday='christmas'] {
+  --color-background: #06100b;
+  --color-surface: #0c1a13;
+  --color-surface-raised: #13241b;
+  --color-surface-hover: #1a2e23;
+  --color-surface-track: #203629;
+  --color-border: #3d5446;
+  --color-border-subtle: rgba(214, 240, 222, 0.09);
+  --color-divider: #22382b;
+  --color-text: #fbf8f1;
+  --color-text-muted: #b3c4b8;
+  --color-text-faint: #93a99a;
+  --color-border-strong: #71907d;
+  --color-off-fill: #2f4638;
+  --color-accent: #f1dfa6;
+  --color-accent-hover: #fbecc0;
+  --color-accent-soft: rgba(241, 223, 166, 0.13);
+  --color-accent-text: #f4e3ad;
+  --color-on-accent: #1a1206;
+  --color-scrim: rgba(6, 16, 11, 0.82);
+  --shadow-glow: 0 12px 40px -12px rgba(241, 199, 91, 0.3);
+}
+
 html,
 body {
   margin: 0;
@@ -12,10 +60,10 @@ body {
 }
 
 html {
-  background: #06100b;
+  background: var(--color-background);
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
-  color: #fafafa;
+  color: var(--color-text);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

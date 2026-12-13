@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import styled from 'styled-components';
 
+import { CHRISTMAS_SELECTOR } from '@/lib/holiday/holidayMode';
 import { theme } from '@/styles/theme';
 
 export const Bar = styled.nav`
@@ -12,9 +13,12 @@ export const Bar = styled.nav`
   padding-right: env(safe-area-inset-right, 0px);
   background: ${theme.colors.scrim};
   border-top: 1px solid ${theme.colors.borderSubtle};
-  box-shadow: 0 -2px 0 -1px ${theme.colors.festiveRed};
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
+
+  ${CHRISTMAS_SELECTOR} & {
+    box-shadow: 0 -2px 0 -1px ${theme.colors.festiveRed};
+  }
 
   @media (min-width: ${theme.breakpoint.tablet}) {
     position: sticky;
@@ -23,7 +27,10 @@ export const Bar = styled.nav`
     padding-top: env(safe-area-inset-top, 0px);
     border-top: none;
     border-bottom: 1px solid ${theme.colors.borderSubtle};
-    box-shadow: 0 2px 0 -1px ${theme.colors.festiveRed};
+
+    ${CHRISTMAS_SELECTOR} & {
+      box-shadow: 0 2px 0 -1px ${theme.colors.festiveRed};
+    }
   }
 `;
 
@@ -54,9 +61,14 @@ export const Brand = styled.span`
 `;
 
 export const BrandTree = styled.svg`
+  display: none;
   width: 24px;
   height: 24px;
   flex: none;
+
+  ${CHRISTMAS_SELECTOR} & {
+    display: block;
+  }
 
   .star {
     fill: ${theme.colors.festiveGold};
