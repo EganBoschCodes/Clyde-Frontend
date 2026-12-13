@@ -118,7 +118,7 @@ Rendered once in the root layout inside `RealtimeProvider`. It mounts, in order:
 - At 768px and up: sticky top bar (64px) with the brand on the left and pill-shaped tabs on the right; the active tab gets an `accentSoft` pill.
 - Active tab: `accentText` color and `aria-current="page"`. Inactive: `textFaint`.
 - Icons are 24px, 1.8 stroke, round caps, `currentColor`, `aria-hidden`; labels are short single words.
-- Tabs, in order: Home, Lights, Studio, Schedules, Party. Tab count must fit 360px: each tab gets `flex: 1`, so five tabs are 72px each. Keep labels to one short word.
+- Tabs, in order: Home, Lights, Studio, Schedules, Chat, Party. Tab count must fit 360px: each tab gets `flex: 1`, so six tabs are 60px each ("Schedules" is the widest label and just fits). Keep labels to one short word.
 
 ### PageShell (`shared/PageShell`)
 
@@ -225,6 +225,17 @@ A light is controlled on its own at `/lights`. Touching a light **pins** it: it 
 - Home: `RoomCard` shows "N pinned" (a link to `/lights`) beside the routine pill. A room counts as on if a routine is active or any pinned light is on, so turning on only a bedside lamp lights that card. The room power button turns the room off and clears its pins; starting a routine also clears them.
 - Pin state lives in `RealtimeContext` (`lightPin`, `setLightPin`, `clearRoomPins`), seeded from `GET /api/rooms` (`pins`) and updated by `light_pin` messages.
 
+### Chat tab
+
+`/chat` starts a headless Claude Code session on the Pi that edits this site, commits, pushes, and restarts the servers. It sits behind Cloudflare Access like every page except `/friends`; never move it under `/friends`.
+
+- `ChatView`: URL-driven (`?s=<id>`, changed with `history.pushState`, so a reload resumes the chat). Session list in a sticky sidebar at 768+, in a `Sheet` on phones (a "Chats" button plus "New chat").
+- `ChatSessionPanel`: keyed by session id. Thread, then a sticky dock above the tab bar with the reconnect notice, inline errors, and `ChatComposer` (Enter sends, Shift+Enter is a newline; Send turns into Cancel while the chat runs; the reason Send is disabled is always shown).
+- `ChatThread`: user bubbles, assistant text through `ChatMarkdown` (a tiny built-in subset, no dependency, no HTML injection), `ChatToolRow` (a `<details>` row: tool, summary, ok or failed mark), system lines for `status`, `result`, `error`, and the billing badge from `auth`.
+- `ChatStatusBadge`: running, done, error, cancelled, interrupted. Text always names the state.
+- Data: `lib/chat/useChatSessions` polls `/api/chat/sessions` and `/api/chat/health` (4s while anything runs, 20s otherwise). `lib/chat/useChatEvents` streams `/api/chat/sessions/<id>/events` and owns reconnection: it tracks the last `seq`, resumes with `?after=<seq>`, drops duplicates, backs off 1s to 15s, and shows "Reconnecting… (the site may be restarting)" only while the chat runs. `lib/chat/useAutoScroll` follows new content unless the user scrolled up ("Jump to latest").
+- Proxy: `src/app/api/chat/[...path]/route.ts` forwards to the chat runner (`CLYDE_CHAT_URL`, default `http://127.0.0.1:8766`) as `/chat/<path>`.
+
 ### Studio controls
 
 - `StudioSwatch`: renders a routine's palette as the animation it will produce (drift, pulse, flicker, chase). It must honor `prefers-reduced-motion`.
@@ -318,6 +329,7 @@ Reduced-motion users get no animation; state changes still apply instantly.
 
 - **`loading.tsx` needs `LoadingShell`, not `PageShell`.** Streamed loading UI is rendered before the page's styled-components CSS is flushed; `LoadingShell` uses its own styled components (sharing only the CSS fragments) so padding and layout survive the stream. Studio has no `loading.tsx` because its boundary broke SSR padding.
 - **Never call the backend port from the browser.** Client code fetches `/api/clyde/<path>` (the Next proxy, which supports GET, POST, PUT, PATCH and DELETE). Server components use `@/lib/clyde`.
+- **Bun never tells Next that a browser disconnected.** `next start` runs under Bun here, so `request.signal` never aborts and a streamed response is never cancelled when the page closes. The chat proxy therefore ends every SSE response after `CHAT_SSE_MAX_LIFETIME_MS` (default 2 minutes) and aborts the upstream; the client resumes with `?after=<seq>` silently. Any new long-lived stream needs the same cap.
 - **Bun only.** Never use node, npm, or npx. Use `bun`, `bun run`, `bun x`.
 - **Next 16 differs from older versions.** Check `node_modules/next/dist/docs/` before using a Next API you are unsure of. Error boundaries receive `unstable_retry`.
 - **Grids of small buttons break the 44px rule at 360px.** Seven day toggles in a card are only about 38px wide, so the schedule day picker is 4 columns on phones and 7 from 768px.

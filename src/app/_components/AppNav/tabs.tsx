@@ -56,10 +56,19 @@ const PARTY_ICON = (
   </svg>
 );
 
+const CHAT_ICON = (
+  <svg {...ICON_PROPS}>
+    <path d="M6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H12l-4.5 3.5v-3.5h-1a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z" />
+    <path d="M8.5 9h7" />
+    <path d="M8.5 12h4.5" />
+  </svg>
+);
+
 export const TABS: readonly Tab[] = [
   { href: '/', label: 'Home', icon: HOME_ICON },
   { href: '/lights', label: 'Lights', icon: LIGHTS_ICON },
   { href: '/studio', label: 'Studio', icon: STUDIO_ICON },
   { href: '/schedules', label: 'Schedules', icon: SCHEDULES_ICON },
+  { href: '/chat', label: 'Chat', icon: CHAT_ICON },
   { href: '/friends', label: 'Party', icon: PARTY_ICON },
 ];

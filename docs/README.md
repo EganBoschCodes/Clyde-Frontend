@@ -44,10 +44,14 @@ Next.js 16 App Router with TypeScript, styled-components, and Tailwind v4 (`@tai
 | `src/app/friends/` | Friends page |
 | `src/app/lights/` | Lights page: per-light control grouped by room, with pinning |
 | `src/app/schedules/` | Schedules page |
+| `src/app/chat/` | Chat page: runs Claude Code on the Pi to change this site |
 | `src/app/api/clyde/[...path]/route.ts` | Server-side proxy to Clyde backend |
+| `src/app/api/chat/[...path]/route.ts` | Streaming proxy to the chat runner (`CLYDE_CHAT_URL`, default `127.0.0.1:8766`) |
 | `src/app/_components/Floorplan/` | Interactive SVG floorplan |
 | `src/app/_components/RoomControls/` | Light + media controls per room |
 | `src/app/_components/ScheduleManager/` | Schedule CRUD UI |
+| `src/app/_components/Chat*/` | Chat view, session list, thread, tool rows, composer |
+| `src/lib/chat/` | Chat runner client: fetchers, SSE hook with resume, event parsing, markdown subset |
 | `src/app/_components/shared/` | Reusable UI primitives |
 | `src/lib/clyde.ts` | Server-side Clyde API client |
 | `src/lib/realtime/` | Websocket client + React context for live `room_state`, `room_dim`, `light_on`, `light_off`, and `light_pin` events |
