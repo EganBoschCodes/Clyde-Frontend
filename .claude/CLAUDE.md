@@ -75,4 +75,7 @@ bun x tsc --noEmit    # typecheck
 - Clyde backend: `../Clyde/run` on `:8765` (uvicorn).
 - Frontend: `bun run build && bun run start` on `:3000`.
 - Public ingress: `cloudflared` tunnel `bosch-residence` routes
-  `theboschresidence.com` → `localhost:3000`. Config in `cloudflared/config.yml`.
+  `theboschresidence.com` → `localhost:3000`, except `/api/ws` → Clyde
+  `localhost:8765` (behind Cloudflare Access). `mcp.theboschresidence.com` →
+  Clyde for the Claude.ai connector; Access covers `/api`, `/mcp` uses Clyde's
+  own OAuth. Config in `cloudflared/config.yml` (gitignored).

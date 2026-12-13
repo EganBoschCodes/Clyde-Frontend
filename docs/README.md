@@ -69,7 +69,7 @@ Clyde runs at `http://localhost:8765` (started via `../Clyde/run`). Success resp
 | Server components / route handlers | Import from `@/lib/clyde`, calls `CLYDE_BACKEND_URL` directly |
 | Realtime UI | Connects to `NEXT_PUBLIC_CLYDE_WS_URL` from `src/lib/realtime/RealtimeProvider.tsx` |
 
-`CLYDE_BACKEND_URL` is set in `.env.local` (defaults to `http://localhost:8765`). `NEXT_PUBLIC_CLYDE_WS_URL` points at Clyde's websocket (e.g. `ws://localhost:8765/api/ws`). Templates in `.env.example`. Never call `localhost:8765` from the browser — it is not on the tunnel.
+`CLYDE_BACKEND_URL` is set in `.env.local` (defaults to `http://localhost:8765`). `NEXT_PUBLIC_CLYDE_WS_URL` points at Clyde's websocket (`ws://localhost:8765/api/ws` locally, `wss://theboschresidence.com/api/ws` in production). Templates in `.env.example`. Never call `localhost:8765` from the browser — it is not on the tunnel.
 
 ---
 
@@ -77,7 +77,7 @@ Clyde runs at `http://localhost:8765` (started via `../Clyde/run`). Success resp
 
 - Backend: `../Clyde/run` on `:8765` (uvicorn).
 - Frontend: `bun run build && bun run start` on `:3000`, managed by the `clyde-frontend.service` systemd unit.
-- Public ingress: `cloudflared` tunnel `bosch-residence` routes `theboschresidence.com` → `localhost:3000`. Config in `cloudflared/config.yml`.
+- Public ingress: `cloudflared` tunnel `bosch-residence` routes `theboschresidence.com` → `localhost:3000`, except `/api/ws` (exact path) → Clyde `localhost:8765` so the realtime socket sits behind the same Cloudflare Access app. `mcp.theboschresidence.com` → Clyde for the Claude.ai connector; Access covers its `/api` path, `/mcp` uses Clyde's own OAuth. Config in `cloudflared/config.yml` (gitignored, symlinked from `/etc/cloudflared/config.yml`).
 - Refresh after a deploy: `bun run build && systemctl restart clyde-frontend`.
 
 ---
