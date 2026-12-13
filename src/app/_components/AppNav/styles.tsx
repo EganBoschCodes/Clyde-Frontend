@@ -12,6 +12,7 @@ export const Bar = styled.nav`
   padding-right: env(safe-area-inset-right, 0px);
   background: ${theme.colors.scrim};
   border-top: 1px solid ${theme.colors.borderSubtle};
+  box-shadow: 0 -2px 0 -1px ${theme.colors.festiveRed};
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
 
@@ -22,6 +23,7 @@ export const Bar = styled.nav`
     padding-top: env(safe-area-inset-top, 0px);
     border-top: none;
     border-bottom: 1px solid ${theme.colors.borderSubtle};
+    box-shadow: 0 2px 0 -1px ${theme.colors.festiveRed};
   }
 `;
 
@@ -45,7 +47,31 @@ export const Brand = styled.span`
   letter-spacing: -0.01em;
 
   @media (min-width: ${theme.breakpoint.tablet}) {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: ${theme.spacing.sm};
+  }
+`;
+
+export const BrandTree = styled.svg`
+  width: 24px;
+  height: 24px;
+  flex: none;
+
+  .star {
+    fill: ${theme.colors.festiveGold};
+  }
+
+  .tree {
+    fill: ${theme.colors.festiveGreen};
+  }
+
+  .trunk {
+    fill: ${theme.colors.borderStrong};
+  }
+
+  .bauble {
+    fill: ${theme.colors.festiveRed};
   }
 `;
 

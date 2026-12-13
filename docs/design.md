@@ -26,7 +26,7 @@ Where the code is inconsistent, this doc states the dominant pattern and flags t
 1. **Phone-first.** Design at 390px wide, and make everything work at 360px minimum. Desktop is a widened phone layout, not a separate design.
 2. **Thumb reach.** Primary navigation is a bottom tab bar on phones. Frequent controls (power, brightness) sit in the card, not behind menus. Rarely used controls (routine choice, light detail) open a bottom sheet.
 3. **Most frequent action first.** In every card the order is: name, power, brightness, then secondary actions (routines, events). Do not add a control above power.
-4. **Color means light.** Saturated color appears only where it is real light output: the room glow, the dim fill, the power button when on, light swatches. All other chrome (tabs, buttons, focus rings, selected states) is neutral grayscale. The accent is a neutral off-white, not a hue.
+4. **Color means light.** Saturated color appears only where it is real light output: the room glow, the dim fill, the power button when on, light swatches. All other chrome (tabs, buttons, focus rings, selected states) is neutral grayscale. The accent is a neutral off-white, not a hue. *Seasonal exception (Christmas):* surfaces are tinted evergreen and the accent is warm cream-gold; red, green and gold appear only in decoration (`festive*` tokens), never to signal state.
 5. **Dark theme only.** The app declares `color-scheme: dark`; there is no light theme. Surfaces step up in lightness for elevation.
 6. **Honest state.** UI shows what the lights are actually doing (live glow from real output), not what was last requested. Pending and error states are always visible.
 7. **Never use `window.confirm`.** Destructive actions confirm inline.
@@ -62,6 +62,7 @@ Import `theme` from `@/styles/theme` and use tokens in styled-components. Do not
 | `offFill` | Off-state fill inside tracks |
 | `danger`, `dangerText`, `dangerBorder`, `dangerBg` | Errors and destructive actions |
 | `warningText`, `warningBorder`, `warningBg` | Advance warnings that need action soon (Chat login expiry); the only amber in the app |
+| `festiveRed`, `festiveGreen`, `festiveGold`, `snow` | Seasonal (Christmas) decoration only: `Snowfall`, the brand tree, the nav pinstripe. Never for state |
 | `scrim` | Translucent bars (tab bar, sticky strips) over blur |
 | `sheetScrim` | Backdrop behind bottom sheets |
 
@@ -111,7 +112,7 @@ Z-index layers: `banner` 9, `nav` 10, `statusBar` 20, `sheet` 30.
 
 ### AppShell (`src/app/_components/AppShell`)
 
-Rendered once in the root layout inside `RealtimeProvider`. It mounts, in order: a fixed `StatusBarBackdrop` (height = top safe-area inset, so content never shows under the iOS status bar), `AppNav`, the page, then the global `EventBanner` and `ConnectionPill`.
+Rendered once in the root layout inside `RealtimeProvider`. It mounts, in order: the seasonal `Snowfall` layer (fixed, `zIndex.snow` = -1 so it sits behind all content, `aria-hidden`, no pointer events, flakes hidden under reduced motion), a fixed `StatusBarBackdrop` (height = top safe-area inset, so content never shows under the iOS status bar), `AppNav`, the page, then the global `EventBanner` and `ConnectionPill`.
 
 ### Navigation (`AppNav`, tabs defined in `AppNav/tabs.tsx`)
 
