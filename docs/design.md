@@ -61,6 +61,7 @@ Import `theme` from `@/styles/theme` and use tokens in styled-components. Do not
 | `lightInkDark`, `lightInkLight` | Text on top of a glow fill, chosen by luminance |
 | `offFill` | Off-state fill inside tracks |
 | `danger`, `dangerText`, `dangerBorder`, `dangerBg` | Errors and destructive actions |
+| `warningText`, `warningBorder`, `warningBg` | Advance warnings that need action soon (Chat login expiry); the only amber in the app |
 | `scrim` | Translucent bars (tab bar, sticky strips) over blur |
 | `sheetScrim` | Backdrop behind bottom sheets |
 
@@ -232,8 +233,9 @@ A light is controlled on its own at `/lights`. Touching a light **pins** it: it 
 - `ChatView`: URL-driven (`?s=<id>`, changed with `history.pushState`, so a reload resumes the chat). Session list in a sticky sidebar at 768+, in a `Sheet` on phones (a "Chats" button plus "New chat").
 - `ChatSessionPanel`: keyed by session id. Thread, then a sticky dock above the tab bar with the reconnect notice, inline errors, and `ChatComposer` (Enter sends, Shift+Enter is a newline; Send turns into Cancel while the chat runs; the reason Send is disabled is always shown).
 - `ChatThread`: user bubbles, assistant text through `ChatMarkdown` (a tiny built-in subset, no dependency, no HTML injection), `ChatToolRow` (a `<details>` row: tool, summary, ok or failed mark), system lines for `status`, `result`, `error`, and the billing badge from `auth`.
+- `ChatLoginBanner`: above the composer in the dock, driven by `lib/chat/loginBanner` from `/chat/health`. Amber (`warning*`) while `warning` is set (from 5 days before the Pi's Claude login expires): "Claude login on the Pi expires in 3 days (Jan 11)." from `login_expires_at`, falling back to the `warning` text. Red (`danger*`) when `logged_in` is false, showing `reason`; Send stays disabled and the composer hint is suppressed so the message is not shown twice. Both end with the fix: sign in again on the Pi by running `claude`. Nothing when all is well.
 - `ChatStatusBadge`: running, done, error, cancelled, interrupted. Text always names the state.
-- Data: `lib/chat/useChatSessions` polls `/api/chat/sessions` and `/api/chat/health` (4s while anything runs, 20s otherwise). `lib/chat/useChatEvents` streams `/api/chat/sessions/<id>/events` and owns reconnection: it tracks the last `seq`, resumes with `?after=<seq>`, drops duplicates, backs off 1s to 15s, and shows "Reconnecting… (the site may be restarting)" only while the chat runs. `lib/chat/useAutoScroll` follows new content unless the user scrolled up ("Jump to latest").
+- Data: `lib/chat/useChatSessions` polls `/api/chat/sessions` and `/api/chat/health` (`{ok, logged_in, busy, reason?, warning?, login_expires_at?}`, parsed by `lib/chat/parseChatHealth`, which drops null or missing optional fields) (4s while anything runs, 20s otherwise). `lib/chat/useChatEvents` streams `/api/chat/sessions/<id>/events` and owns reconnection: it tracks the last `seq`, resumes with `?after=<seq>`, drops duplicates, backs off 1s to 15s, and shows "Reconnecting… (the site may be restarting)" only while the chat runs. `lib/chat/useAutoScroll` follows new content unless the user scrolled up ("Jump to latest").
 - Proxy: `src/app/api/chat/[...path]/route.ts` forwards to the chat runner (`CLYDE_CHAT_URL`, default `http://127.0.0.1:8766`) as `/chat/<path>`.
 
 ### Studio controls

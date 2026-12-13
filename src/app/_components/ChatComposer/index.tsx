@@ -9,6 +9,8 @@ const MAX_TEXTAREA_HEIGHT_PX = 168;
 interface ChatComposerProps {
   placeholder: string;
   blockedReason: string | null;
+  /** Blocks sending when the reason is shown elsewhere (the login banner) */
+  isBlocked?: boolean;
   isRunning: boolean;
   onSend: (text: string) => Promise<boolean>;
   onCancel: () => void;
@@ -23,6 +25,7 @@ function fitHeight(el: HTMLTextAreaElement) {
 export default function ChatComposer({
   placeholder,
   blockedReason,
+  isBlocked = false,
   isRunning,
   onSend,
   onCancel,
@@ -33,7 +36,7 @@ export default function ChatComposer({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const hintId = useId();
 
-  const canSend = !blockedReason && !isSending && draft.trim().length > 0;
+  const canSend = !blockedReason && !isBlocked && !isSending && draft.trim().length > 0;
 
   const submit = async () => {
     if (!canSend) return;

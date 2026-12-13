@@ -12,6 +12,12 @@ export interface ChatHealth {
   ok: boolean;
   logged_in: boolean;
   busy: boolean;
+  /** Why logged_in is false */
+  reason?: string;
+  /** Present from 5 days before the Claude login expires */
+  warning?: string;
+  /** ISO timestamp of the Claude login expiry */
+  login_expires_at?: string;
 }
 
 interface ChatEventBase {

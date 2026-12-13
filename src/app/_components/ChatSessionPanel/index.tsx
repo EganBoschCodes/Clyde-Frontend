@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { buildThreadItems } from '@/lib/chat/buildThreadItems';
 import { cancelChatSession } from '@/lib/chat/cancelChatSession';
+import { loginBanner } from '@/lib/chat/loginBanner';
 import { sendChatMessage } from '@/lib/chat/sendChatMessage';
 import { startChatSession } from '@/lib/chat/startChatSession';
 import type { ChatEvent, ChatHealth, ChatSession } from '@/lib/chat/types';
@@ -11,6 +12,7 @@ import { useAutoScroll } from '@/lib/chat/useAutoScroll';
 import { useChatEvents } from '@/lib/chat/useChatEvents';
 
 import ChatComposer from '../ChatComposer';
+import ChatLoginBanner from '../ChatLoginBanner';
 import ChatStatusBadge from '../ChatStatusBadge';
 import ChatThread from '../ChatThread';
 import { ErrorText, FaintText } from '../shared/Section';
@@ -32,7 +34,8 @@ function blockedReason({ isRunning, isRunnerReachable, health }: BlockedReasonIn
   if (isRunnerReachable === false) return 'The chat runner is offline. Sending works again once it is back.';
   if (!health) return 'Checking the chat runner…';
   if (!health.ok) return 'The chat runner reports a problem. Check it on the Pi.';
-  if (!health.logged_in) return 'Claude is not logged in on the Pi. Run claude on the Pi and sign in with /login.';
+  // Not logged in is explained by the login banner above the composer
+  if (!health.logged_in) return null;
   if (health.busy) return 'Another chat is running. Wait for it to finish, or open it to cancel.';
   return null;
 }
@@ -108,6 +111,7 @@ export default function ChatSessionPanel({
   };
 
   const isReconnecting = connection === 'reconnecting' && isRunning;
+  const banner = loginBanner(health);
   const isMissing = sessionId !== null && isSessionListLoaded && !session && !isPending && events.length === 0;
 
   const renderBody = () => {
@@ -134,9 +138,11 @@ export default function ChatSessionPanel({
         ) : null}
         {isReconnecting ? <S.Notice role="status">{RECONNECTING}</S.Notice> : null}
         {error ? <ErrorText role="alert">{error}</ErrorText> : null}
+        {banner ? <ChatLoginBanner banner={banner} /> : null}
         <ChatComposer
           placeholder={sessionId ? 'Reply…' : 'Describe a change to the site…'}
           blockedReason={blockedReason({ isRunning, isRunnerReachable, health })}
+          isBlocked={health?.logged_in === false}
           isRunning={isRunning && sessionId !== null}
           onSend={handleSend}
           onCancel={handleCancel}
