@@ -1,5 +1,6 @@
 import styled, { css } from 'styled-components';
 
+import { CHRISTMAS_SELECTOR } from '@/lib/holiday/holidayMode';
 import { theme } from '@/styles/theme';
 
 export const screenStyles = css`
@@ -17,6 +18,13 @@ export const mainStyles = css<{ $isWide: boolean }>`
   display: flex;
   flex-direction: column;
   gap: ${theme.spacing.xl};
+
+  /* Phones: room for the Christmas light string hung across the top of the page */
+  @media not all and (min-width: ${theme.breakpoint.tablet}) {
+    ${CHRISTMAS_SELECTOR} & {
+      padding-top: calc(max(${theme.spacing.lg}, env(safe-area-inset-top, 0px)) + ${theme.spacing.lg});
+    }
+  }
 
   @media (min-width: ${theme.breakpoint.tablet}) {
     padding: ${theme.spacing.xl} ${theme.spacing.xl} ${theme.spacing.xxl};

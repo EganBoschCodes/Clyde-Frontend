@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 
+import ChristmasLights from '../ChristmasLights';
 import * as S from './styles';
 import { TABS, type Tab } from './tabs';
 
@@ -43,6 +44,9 @@ export default function AppNav() {
         </S.Brand>
         <S.Tabs>{TABS.map(renderTab)}</S.Tabs>
       </S.Inner>
+      <S.Lights>
+        <ChristmasLights />
+      </S.Lights>
     </S.Bar>
   );
 }

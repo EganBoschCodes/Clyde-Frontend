@@ -83,6 +83,7 @@ export const theme = {
   },
   zIndex: {
     snow: -1,
+    lights: 8,
     banner: 9,
     nav: 10,
     statusBar: 20,

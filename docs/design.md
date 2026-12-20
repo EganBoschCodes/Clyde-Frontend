@@ -41,7 +41,9 @@ Palette colors (and `shadow.glow`) are CSS variables (`var(--color-…)`), defin
 
 ### Christmas theme
 
-A per-device setting (cookie `christmas_theme`: `auto`, `on`, `off`; default `auto`). Auto is on during December, using the Pi's local date. The root layout reads it with `lib/holiday/readHolidaySetting` and sets `data-holiday="christmas"` on `<html>` (and the matching viewport `themeColor`), so the right palette is there on first paint. The control is `HolidayThemeSetting` at the bottom of Home (a three-option radiogroup); `lib/holiday/saveHolidayMode` writes the cookie and flips the attribute instantly, then the page refreshes. Decorations (`Snowfall`, the brand tree, the nav pinstripe) are always mounted but hidden by CSS unless `CHRISTMAS_SELECTOR` matches.
+A per-device setting (cookie `christmas_theme`: `auto`, `on`, `off`; default `auto`). Auto is on during December, using the Pi's local date. The root layout reads it with `lib/holiday/readHolidaySetting` and sets `data-holiday="christmas"` on `<html>` (and the matching viewport `themeColor`), so the right palette is there on first paint. The control is `HolidayThemeSetting` at the bottom of Home (a three-option radiogroup); `lib/holiday/saveHolidayMode` writes the cookie and flips the attribute instantly, then the page refreshes. Decorations (`Snowfall`, `ChristmasLights`, the brand tree, the nav pinstripe) are always mounted but hidden by CSS unless `CHRISTMAS_SELECTOR` matches.
+
+`ChristmasLights` is a string of twinkling bulbs (red, gold, green, white, cycling) on a sagging wire; `aria-hidden`, no pointer events, static under reduced motion. It renders a fixed run of sockets and clips the overflow, so it spans any width. On phones it hangs across the top of the page (`AppShell` `TopLights`, absolute, scrolls away, `zIndex.lights`), and `PageShell` adds 16px of top padding while the theme is active so it never covers the title. At 768+ it hangs from the bottom edge of the sticky top bar (`AppNav` `Lights`).
 
 ### Colors
 
@@ -68,7 +70,7 @@ A per-device setting (cookie `christmas_theme`: `auto`, `on`, `off`; default `au
 | `offFill` | Off-state fill inside tracks |
 | `danger`, `dangerText`, `dangerBorder`, `dangerBg` | Errors and destructive actions |
 | `warningText`, `warningBorder`, `warningBg` | Advance warnings that need action soon (Chat login expiry); the only amber in the app |
-| `festiveRed`, `festiveGreen`, `festiveGold`, `snow` | Seasonal (Christmas) decoration only: `Snowfall`, the brand tree, the nav pinstripe. Never for state |
+| `festiveRed`, `festiveGreen`, `festiveGold`, `snow` | Seasonal (Christmas) decoration only: `Snowfall`, `ChristmasLights`, the brand tree, the nav pinstripe. Never for state |
 | `scrim` | Translucent bars (tab bar, sticky strips) over blur |
 | `sheetScrim` | Backdrop behind bottom sheets |
 
@@ -110,7 +112,7 @@ Nothing interactive is smaller than 44x44. Visual size may be smaller only if th
 | `maxWidth.main` | 768px | Default page column |
 | `maxWidth.wide` | 1080px | Wide pages (Home) via `<PageShell isWide>` and the nav inner width |
 
-Z-index layers: `banner` 9, `nav` 10, `statusBar` 20, `sheet` 30.
+Z-index layers: `snow` -1, `lights` 8 (Christmas light string), `banner` 9, `nav` 10, `statusBar` 20, `sheet` 30.
 
 ---
 
@@ -118,7 +120,7 @@ Z-index layers: `banner` 9, `nav` 10, `statusBar` 20, `sheet` 30.
 
 ### AppShell (`src/app/_components/AppShell`)
 
-Rendered once in the root layout inside `RealtimeProvider`. It mounts, in order: the seasonal `Snowfall` layer (shown only while the Christmas theme is active; fixed, `zIndex.snow` = -1 so it sits behind all content, `aria-hidden`, no pointer events, flakes hidden under reduced motion), a fixed `StatusBarBackdrop` (height = top safe-area inset, so content never shows under the iOS status bar), `AppNav`, the page, then the global `EventBanner` and `ConnectionPill`.
+Rendered once in the root layout inside `RealtimeProvider`. It mounts, in order: the seasonal `Snowfall` layer (shown only while the Christmas theme is active; fixed, `zIndex.snow` = -1 so it sits behind all content, `aria-hidden`, no pointer events, flakes hidden under reduced motion), the phone-only `ChristmasLights` string at the top of the page, a fixed `StatusBarBackdrop` (height = top safe-area inset, so content never shows under the iOS status bar), `AppNav`, the page, then the global `EventBanner` and `ConnectionPill`.
 
 ### Navigation (`AppNav`, tabs defined in `AppNav/tabs.tsx`)
 

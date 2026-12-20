@@ -34,6 +34,18 @@ export const Bar = styled.nav`
   }
 `;
 
+// Desktop only: the light string hangs from the bottom edge of the top bar
+export const Lights = styled.div`
+  display: none;
+
+  @media (min-width: ${theme.breakpoint.tablet}) {
+    display: block;
+    position: absolute;
+    inset: 100% 0 auto 0;
+    pointer-events: none;
+  }
+`;
+
 export const Inner = styled.div`
   margin: 0 auto;
   max-width: ${theme.maxWidth.wide};
