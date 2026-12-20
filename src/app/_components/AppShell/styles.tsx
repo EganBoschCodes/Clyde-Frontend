@@ -11,10 +11,10 @@ export const StatusBarBackdrop = styled.div`
   pointer-events: none;
 `;
 
-// Phones only: the light string hangs across the top of the page and scrolls away with it
+// Phones only: the light string hangs across the top of the page, clear of the blurred status-bar edge, and scrolls away with it
 export const TopLights = styled.div`
   position: absolute;
-  inset: env(safe-area-inset-top, 0px) 0 auto 0;
+  inset: calc(env(safe-area-inset-top, 0px) + ${theme.spacing.md}) 0 auto 0;
   z-index: ${theme.zIndex.lights};
   pointer-events: none;
 

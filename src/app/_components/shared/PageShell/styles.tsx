@@ -22,7 +22,7 @@ export const mainStyles = css<{ $isWide: boolean }>`
   /* Phones: room for the Christmas light string hung across the top of the page */
   @media not all and (min-width: ${theme.breakpoint.tablet}) {
     ${CHRISTMAS_SELECTOR} & {
-      padding-top: calc(max(${theme.spacing.lg}, env(safe-area-inset-top, 0px)) + ${theme.spacing.lg});
+      padding-top: calc(max(${theme.spacing.lg}, env(safe-area-inset-top, 0px)) + ${theme.spacing.xxl});
     }
   }
 

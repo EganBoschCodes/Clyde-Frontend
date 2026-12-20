@@ -3,9 +3,9 @@ import styled, { keyframes } from 'styled-components';
 import { CHRISTMAS_SELECTOR } from '@/lib/holiday/holidayMode';
 import { theme } from '@/styles/theme';
 
-const SOCKET_SPACING = '36px';
-const STRAND_HEIGHT = '20px';
-const WIRE_SAG = '7px';
+const SOCKET_SPACING = '44px';
+const STRAND_HEIGHT = '28px';
+const WIRE_SAG = '14px';
 
 const twinkle = keyframes`
   0%, 100% { opacity: 1; box-shadow: 0 0 7px 1px currentColor; }
