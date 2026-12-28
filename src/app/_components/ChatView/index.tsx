@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 
 import { useChatSessions } from '@/lib/chat/useChatSessions';
 
+import ChatIcon from '../ChatIcon';
 import ChatSessionList from '../ChatSessionList';
 import ChatSessionPanel from '../ChatSessionPanel';
 import { Button } from '../shared/Control';
@@ -64,22 +65,33 @@ export default function ChatView() {
     />
   );
 
+  const isNewChat = selectedId === null;
+
   return (
     <S.Layout>
       <S.Sidebar aria-label="Chats">
-        <Button type="button" $tone="primary" onClick={handleNewChat}>
+        <S.SidebarHeader>
+          <S.SidebarTitle>History</S.SidebarTitle>
+          {runningCount > 0 ? <S.Running>{runningCount} running</S.Running> : null}
+        </S.SidebarHeader>
+        <S.NewChatButton type="button" onClick={handleNewChat} $isActive={isNewChat} aria-current={isNewChat ? 'page' : undefined}>
+          <ChatIcon name="newChat" size={18} />
           New chat
-        </Button>
-        {list}
+        </S.NewChatButton>
+        <S.SidebarScroll>{list}</S.SidebarScroll>
       </S.Sidebar>
       <S.Main>
         <S.MobileBar>
           <S.BarButton type="button" onClick={handleOpenList} aria-haspopup="dialog">
-            Chats{runningCount > 0 ? ` · ${runningCount} running` : ''}
+            <ChatIcon name="history" size={18} />
+            <S.BarLabel>History{runningCount > 0 ? ` · ${runningCount} running` : ''}</S.BarLabel>
           </S.BarButton>
-          <S.BarButton type="button" $tone="primary" onClick={handleNewChat}>
-            New chat
-          </S.BarButton>
+          {!isNewChat ? (
+            <S.BarButton type="button" onClick={handleNewChat}>
+              <ChatIcon name="newChat" size={18} />
+              <S.BarLabel>New chat</S.BarLabel>
+            </S.BarButton>
+          ) : null}
         </S.MobileBar>
         <ChatSessionPanel
           key={selectedId ?? 'new'}
@@ -95,8 +107,13 @@ export default function ChatView() {
         />
       </S.Main>
       {isListOpen ? (
-        <Sheet title="Chats" onClose={handleCloseList}>
-          {list}
+        <Sheet title="Chat history" onClose={handleCloseList}>
+          <S.SheetBody>
+            <Button type="button" onClick={handleNewChat}>
+              New chat
+            </Button>
+            {list}
+          </S.SheetBody>
         </Sheet>
       ) : null}
     </S.Layout>

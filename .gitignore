@@ -43,3 +43,6 @@ next-env.d.ts
 
 # cloudflare
 cloudflared
+
+# chat screenshots (saved by /api/chat-uploads for Claude to read)
+/.chat-uploads/

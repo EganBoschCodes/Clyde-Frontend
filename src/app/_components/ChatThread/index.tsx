@@ -1,9 +1,11 @@
 import type { ThreadItem } from '@/lib/chat/buildThreadItems';
 import { describeTool } from '@/lib/chat/describeTool';
 import { formatDuration } from '@/lib/chat/formatDuration';
+import { parseAttachmentMessage } from '@/lib/chat/parseAttachmentMessage';
 import type { AuthEvent, ResultEvent } from '@/lib/chat/types';
 
 import ChatMarkdown from '../ChatMarkdown';
+import ChatMessageImages from '../ChatMessageImages';
 import ChatToolGroup from '../ChatToolGroup';
 import ChatWorking from '../ChatWorking';
 import * as S from './styles';
@@ -32,12 +34,15 @@ function authText(event: AuthEvent): string {
 
 function renderEvent({ key, event }: EventItem) {
   switch (event.type) {
-    case 'user_message':
+    case 'user_message': {
+      const { text, images } = parseAttachmentMessage(event.text);
       return (
         <S.UserRow key={key}>
-          <S.UserBubble>{event.text}</S.UserBubble>
+          <ChatMessageImages names={images} />
+          {text ? <S.UserBubble>{text}</S.UserBubble> : null}
         </S.UserRow>
       );
+    }
     case 'assistant_text':
       return <ChatMarkdown key={key} text={event.text} />;
     case 'auth':

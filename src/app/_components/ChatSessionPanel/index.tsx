@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { buildThreadItems } from '@/lib/chat/buildThreadItems';
 import { cancelChatSession } from '@/lib/chat/cancelChatSession';
+import { cleanChatTitle } from '@/lib/chat/cleanChatTitle';
+import { formatAttachmentMessage } from '@/lib/chat/formatAttachmentMessage';
 import { loginBanner } from '@/lib/chat/loginBanner';
 import { sendChatMessage } from '@/lib/chat/sendChatMessage';
 import { startChatSession } from '@/lib/chat/startChatSession';
@@ -13,24 +15,31 @@ import { useChatEvents } from '@/lib/chat/useChatEvents';
 
 import ChatComposer from '../ChatComposer';
 import ChatLoginBanner from '../ChatLoginBanner';
+import ChatQueuedMessage from '../ChatQueuedMessage';
 import ChatStatusBadge from '../ChatStatusBadge';
 import ChatThread from '../ChatThread';
+import ChatWelcome from '../ChatWelcome';
 import { ErrorText, FaintText } from '../shared/Section';
 import * as S from './styles';
 
 const ACTIVITY_TYPES: ReadonlySet<ChatEvent['type']> = new Set(['user_message', 'status', 'result', 'error']);
-const INTRO =
-  'Describe a change to this site. Claude edits the code on the Pi, commits, pushes, and restarts the servers. The site may go down for a minute or two while it rebuilds; this page reconnects on its own.';
 const RECONNECTING = 'Reconnecting… (the site may be restarting)';
+
+interface QueuedMessage {
+  text: string;
+  imagePaths: readonly string[];
+}
 
 interface BlockedReasonInput {
   isRunning: boolean;
+  hasQueued: boolean;
   isRunnerReachable: boolean | null;
   health: ChatHealth | null;
 }
 
-function blockedReason({ isRunning, isRunnerReachable, health }: BlockedReasonInput): string | null {
-  if (isRunning) return 'Claude is working on this chat. Cancel to stop it.';
+function blockedReason({ isRunning, hasQueued, isRunnerReachable, health }: BlockedReasonInput): string | null {
+  // While this chat runs a message queues instead of failing, but only one at a time
+  if (isRunning) return hasQueued ? 'A follow-up is already queued. Remove it to queue a different one.' : null;
   if (isRunnerReachable === false) return 'The chat runner is offline. Sending works again once it is back.';
   if (!health) return 'Checking the chat runner…';
   if (!health.ok) return 'The chat runner reports a problem. Check it on the Pi.';
@@ -67,8 +76,11 @@ export default function ChatSessionPanel({
   const { events, connection, reconnect } = useChatEvents(sessionId, isRunning);
   const items = useMemo(() => buildThreadItems(events), [events]);
   const { isAtBottom, scrollToBottom } = useAutoScroll(events.length);
+  const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [queued, setQueued] = useState<QueuedMessage | null>(null);
+  const [isSendingQueued, setIsSendingQueued] = useState(false);
   const seenCount = useRef(0);
 
   // Session status lives in the list; refresh it as soon as the stream says something changed
@@ -78,10 +90,10 @@ export default function ChatSessionPanel({
     if (fresh.some(event => ACTIVITY_TYPES.has(event.type))) onActivity();
   }, [events, onActivity]);
 
-  const handleSend = async (text: string): Promise<boolean> => {
+  const deliver = async (message: string): Promise<boolean> => {
     setError(null);
     if (!sessionId) {
-      const [id, startError] = await startChatSession(text);
+      const [id, startError] = await startChatSession(message);
       if (startError) {
         setError(startError.message);
         return false;
@@ -90,7 +102,7 @@ export default function ChatSessionPanel({
       return true;
     }
 
-    const sendError = await sendChatMessage(sessionId, text);
+    const sendError = await sendChatMessage(sessionId, message);
     if (sendError) {
       setError(sendError.message);
       return false;
@@ -99,6 +111,41 @@ export default function ChatSessionPanel({
     reconnect();
     return true;
   };
+
+  const handleSend = async (text: string, imagePaths: readonly string[]): Promise<boolean> => {
+    // The runner takes one run at a time, so a message sent mid-run waits here instead of failing
+    if (sessionId && isRunning) {
+      setQueued({ text, imagePaths });
+      return true;
+    }
+    return deliver(formatAttachmentMessage(text, imagePaths));
+  };
+
+  const sendQueued = async (message: QueuedMessage) => {
+    setIsSendingQueued(true);
+    const isSent = await deliver(formatAttachmentMessage(message.text, message.imagePaths));
+    setIsSendingQueued(false);
+    if (isSent) setQueued(null);
+  };
+
+  // Send the queued follow-up once the run finishes cleanly; after a stop or an error it waits for "Send now"
+  const autoSendRef = useRef(false);
+  const isFinishedCleanly = !isRunning && session?.status === 'done';
+  useEffect(() => {
+    if (!queued || !isFinishedCleanly || autoSendRef.current) return;
+    autoSendRef.current = true;
+    void sendQueued(queued).finally(() => {
+      autoSendRef.current = false;
+    });
+    // sendQueued is recreated every render; the queued message and run state are what matter
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queued, isFinishedCleanly]);
+
+  const handleSendQueuedNow = () => {
+    if (queued) void sendQueued(queued);
+  };
+
+  const handleRemoveQueued = () => setQueued(null);
 
   const handleCancel = async () => {
     if (!sessionId) return;
@@ -114,18 +161,55 @@ export default function ChatSessionPanel({
   const banner = loginBanner(health);
   const isMissing = sessionId !== null && isSessionListLoaded && !session && !isPending && events.length === 0;
 
+  const composer = (
+    <ChatComposer
+      draft={draft}
+      onDraftChange={setDraft}
+      placeholder={sessionId ? 'Reply to Claude…' : 'Describe a change to the site…'}
+      isHero={!sessionId}
+      blockedReason={blockedReason({ isRunning, hasQueued: queued !== null, isRunnerReachable, health })}
+      isBlocked={health?.logged_in === false}
+      isRunning={isRunning && sessionId !== null}
+      onSend={handleSend}
+      onCancel={handleCancel}
+      isCancelling={isCancelling}
+    />
+  );
+
+  const notices = (
+    <>
+      {error ? <ErrorText role="alert">{error}</ErrorText> : null}
+      {banner ? <ChatLoginBanner banner={banner} /> : null}
+    </>
+  );
+
+  if (!sessionId) {
+    return (
+      <S.Panel $isCentered>
+        <ChatWelcome
+          composer={
+            <S.Stack>
+              {notices}
+              {composer}
+            </S.Stack>
+          }
+          onSuggestion={setDraft}
+        />
+      </S.Panel>
+    );
+  }
+
   const renderBody = () => {
-    if (!sessionId) return <S.Intro>{INTRO}</S.Intro>;
     if (isMissing && connection !== 'open') return <FaintText>This chat could not be found.</FaintText>;
     if (items.length === 0) return <FaintText>{connection === 'open' ? 'No messages yet.' : 'Loading chat…'}</FaintText>;
     return <ChatThread items={items} isRunning={isRunning} />;
   };
 
   return (
-    <S.Panel>
+    <S.Panel $isCentered={false}>
       {session ? (
         <S.Header>
-          <S.Title>{session.title || 'Untitled chat'}</S.Title>
+          <S.Title>{cleanChatTitle(session.title)}</S.Title>
           <ChatStatusBadge status={session.status} />
         </S.Header>
       ) : null}
@@ -137,17 +221,18 @@ export default function ChatSessionPanel({
           </S.JumpButton>
         ) : null}
         {isReconnecting ? <S.Notice role="status">{RECONNECTING}</S.Notice> : null}
-        {error ? <ErrorText role="alert">{error}</ErrorText> : null}
-        {banner ? <ChatLoginBanner banner={banner} /> : null}
-        <ChatComposer
-          placeholder={sessionId ? 'Reply…' : 'Describe a change to the site…'}
-          blockedReason={blockedReason({ isRunning, isRunnerReachable, health })}
-          isBlocked={health?.logged_in === false}
-          isRunning={isRunning && sessionId !== null}
-          onSend={handleSend}
-          onCancel={handleCancel}
-          isCancelling={isCancelling}
-        />
+        {notices}
+        {queued ? (
+          <ChatQueuedMessage
+            text={queued.text}
+            imageCount={queued.imagePaths.length}
+            isWaiting={isRunning}
+            isSending={isSendingQueued}
+            onSendNow={handleSendQueuedNow}
+            onRemove={handleRemoveQueued}
+          />
+        ) : null}
+        {composer}
       </S.Dock>
     </S.Panel>
   );

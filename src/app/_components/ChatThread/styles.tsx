@@ -11,15 +11,17 @@ export const Thread = styled.div`
 
 export const UserRow = styled.div`
   display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: ${theme.spacing.xs};
   padding-left: ${theme.spacing.xxl};
 `;
 
 export const UserBubble = styled.p`
   margin: 0;
   max-width: 100%;
-  padding: ${theme.spacing.sm} ${theme.spacing.md};
-  border-radius: ${theme.radius.lg} ${theme.radius.lg} ${theme.radius.sm} ${theme.radius.lg};
+  padding: ${theme.spacing.sm} ${theme.spacing.lg};
+  border-radius: ${theme.radius.xl} ${theme.radius.xl} ${theme.radius.sm} ${theme.radius.xl};
   border: 1px solid ${theme.colors.borderSubtle};
   background: ${theme.colors.surfaceRaised};
   color: ${theme.colors.text};
