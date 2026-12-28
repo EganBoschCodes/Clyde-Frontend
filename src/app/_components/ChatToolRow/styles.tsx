@@ -17,8 +17,10 @@ export const Chevron = styled.span`
 export const Row = styled.details`
   min-width: 0;
   border-radius: ${theme.radius.md};
-  border: 1px solid ${theme.colors.borderSubtle};
-  background: ${theme.colors.surface};
+
+  &[open] {
+    background: ${theme.colors.surface};
+  }
 
   &[open] ${Chevron} {
     transform: rotate(90deg);
@@ -30,48 +32,42 @@ export const Summary = styled.summary`
   display: flex;
   align-items: center;
   gap: ${theme.spacing.sm};
-  padding: 0 ${theme.spacing.md};
+  padding: 0 ${theme.spacing.sm};
   list-style: none;
   cursor: pointer;
   font-size: ${theme.fontSize.sm};
+  border-radius: ${theme.radius.md};
   -webkit-tap-highlight-color: transparent;
+  transition: background 120ms ease;
 
   &::-webkit-details-marker {
     display: none;
   }
 
+  &:hover {
+    background: ${theme.colors.surfaceHover};
+  }
+
   &:focus-visible {
     outline: 2px solid ${theme.colors.accentText};
     outline-offset: 2px;
-    border-radius: ${theme.radius.md};
   }
 `;
 
-export const Mark = styled.span<{ $state: 'pending' | 'ok' | 'failed' }>`
+export const Verb = styled.span`
   flex-shrink: 0;
-  width: 16px;
-  text-align: center;
-  font-weight: ${theme.fontWeight.semibold};
-  color: ${({ $state }) => {
-    if ($state === 'failed') return theme.colors.dangerText;
-    if ($state === 'ok') return theme.colors.textMuted;
-    return theme.colors.textFaint;
-  }};
-`;
-
-export const Name = styled.span`
-  flex-shrink: 0;
-  font-family: ${MONO};
-  font-size: ${theme.fontSize.xs};
   color: ${theme.colors.text};
+  font-weight: ${theme.fontWeight.medium};
 `;
 
-export const Preview = styled.span`
+export const Target = styled.span`
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-family: ${MONO};
+  font-size: ${theme.fontSize.xs};
   color: ${theme.colors.textMuted};
 `;
 
@@ -79,22 +75,34 @@ export const Detail = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${theme.spacing.sm};
-  padding: 0 ${theme.spacing.md} ${theme.spacing.md};
+  padding: 0 ${theme.spacing.sm} ${theme.spacing.sm};
 `;
 
-export const DetailText = styled.pre`
+const Block = styled.pre`
   margin: 0;
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  border-radius: ${theme.radius.sm};
   font-family: ${MONO};
   font-size: ${theme.fontSize.xs};
   line-height: 1.5;
-  color: ${theme.colors.textMuted};
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 `;
 
-export const ResultText = styled(DetailText)<{ $isFailed: boolean }>`
-  padding-top: ${theme.spacing.sm};
-  border-top: 1px solid ${theme.colors.borderSubtle};
+export const Input = styled(Block)<{ $isCommand: boolean }>`
+  background: ${({ $isCommand }) => ($isCommand ? theme.colors.background : 'transparent')};
+  border: 1px solid ${theme.colors.borderSubtle};
+  color: ${theme.colors.text};
+`;
+
+export const Prompt = styled.span`
+  color: ${theme.colors.textFaint};
+  user-select: none;
+`;
+
+export const Output = styled(Block)<{ $isFailed: boolean }>`
+  background: ${({ $isFailed }) => ($isFailed ? theme.colors.dangerBg : theme.colors.background)};
+  border: 1px solid ${({ $isFailed }) => ($isFailed ? theme.colors.dangerBorder : theme.colors.borderSubtle)};
   color: ${({ $isFailed }) => ($isFailed ? theme.colors.dangerText : theme.colors.textMuted)};
   max-height: 240px;
   overflow-y: auto;
@@ -102,6 +110,7 @@ export const ResultText = styled(DetailText)<{ $isFailed: boolean }>`
 `;
 
 export const Faint = styled.span`
+  padding: 0 ${theme.spacing.xs};
   font-size: ${theme.fontSize.xs};
   color: ${theme.colors.textFaint};
 `;

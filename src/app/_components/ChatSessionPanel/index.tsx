@@ -118,7 +118,7 @@ export default function ChatSessionPanel({
     if (!sessionId) return <S.Intro>{INTRO}</S.Intro>;
     if (isMissing && connection !== 'open') return <FaintText>This chat could not be found.</FaintText>;
     if (items.length === 0) return <FaintText>{connection === 'open' ? 'No messages yet.' : 'Loading chat…'}</FaintText>;
-    return <ChatThread items={items} />;
+    return <ChatThread items={items} isRunning={isRunning} />;
   };
 
   return (

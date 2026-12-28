@@ -1,9 +1,11 @@
 import type { ThreadItem } from '@/lib/chat/buildThreadItems';
+import { describeTool } from '@/lib/chat/describeTool';
 import { formatDuration } from '@/lib/chat/formatDuration';
 import type { AuthEvent, ResultEvent } from '@/lib/chat/types';
 
 import ChatMarkdown from '../ChatMarkdown';
-import ChatToolRow from '../ChatToolRow';
+import ChatToolGroup from '../ChatToolGroup';
+import ChatWorking from '../ChatWorking';
 import * as S from './styles';
 
 const SUBSCRIPTION_SOURCE = 'none';
@@ -65,19 +67,45 @@ function renderEvent({ key, event }: EventItem) {
   }
 }
 
-function renderItem(item: ThreadItem) {
-  if (item.kind === 'tool') return <ChatToolRow key={item.key} use={item.use} result={item.result} />;
-  return renderEvent(item);
+// When the latest request was sent, so the working indicator can count up from it
+function lastRequestTs(items: readonly ThreadItem[]): string | number | null {
+  const request = items.findLast(item => item.kind === 'event' && item.event.type === 'user_message');
+  return request?.kind === 'event' ? request.event.ts : null;
+}
+
+// "Ran git status" for the step still waiting on its result, if the thread ends in one
+function currentActivity(items: readonly ThreadItem[]): string | null {
+  const last = items.at(-1);
+  if (last?.kind !== 'tools') return null;
+  const step = last.steps.findLast(candidate => candidate.use && !candidate.result);
+  if (!step?.use) return null;
+  const { verb, target } = describeTool(step.use.tool, step.use.summary);
+  return target ? `${verb} ${target}` : verb;
+}
+
+function isFinished(items: readonly ThreadItem[]): boolean {
+  const last = items.at(-1);
+  return last?.kind === 'event' && (last.event.type === 'result' || last.event.type === 'error');
 }
 
 interface ChatThreadProps {
   items: readonly ThreadItem[];
+  isRunning: boolean;
 }
 
-export default function ChatThread({ items }: ChatThreadProps) {
+export default function ChatThread({ items, isRunning }: ChatThreadProps) {
+  const isWorking = isRunning && !isFinished(items);
+
+  const renderItem = (item: ThreadItem, index: number) => {
+    if (item.kind === 'event') return renderEvent(item);
+    const isLive = isRunning && index === items.length - 1;
+    return <ChatToolGroup key={item.key} steps={item.steps} isLive={isLive} />;
+  };
+
   return (
     <S.Thread role="log" aria-live="polite" aria-relevant="additions">
       {items.map(renderItem)}
+      {isWorking ? <ChatWorking startedAt={lastRequestTs(items)} activity={currentActivity(items)} /> : null}
     </S.Thread>
   );
 }
