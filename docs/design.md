@@ -26,7 +26,7 @@ Where the code is inconsistent, this doc states the dominant pattern and flags t
 1. **Phone-first.** Design at 390px wide, and make everything work at 360px minimum. Desktop is a widened phone layout, not a separate design.
 2. **Thumb reach.** Primary navigation is a bottom tab bar on phones. Frequent controls (power, brightness) sit in the card, not behind menus. Rarely used controls (routine choice, light detail) open a bottom sheet.
 3. **Most frequent action first.** In every card the order is: name, power, brightness, then secondary actions (routines, events). Do not add a control above power.
-4. **Color means light.** Saturated color appears only where it is real light output: the room glow, the dim fill, the power button when on, light swatches. All other chrome (tabs, buttons, focus rings, selected states) is neutral grayscale. The accent is a neutral off-white, not a hue. *Seasonal exception (Christmas):* while the Christmas theme is active, surfaces are tinted evergreen and the accent is warm cream-gold; red, green and gold appear only in decoration (`festive*` tokens), never to signal state. See [Christmas theme](#christmas-theme).
+4. **Color means light.** Saturated color appears only where it is real light output: the room glow, the dim fill, the power button when on, light swatches. All other chrome (tabs, buttons, focus rings, selected states) is neutral grayscale. The accent is a neutral off-white, not a hue.
 5. **Dark theme only.** The app declares `color-scheme: dark`; there is no light theme. Surfaces step up in lightness for elevation.
 6. **Honest state.** UI shows what the lights are actually doing (live glow from real output), not what was last requested. Pending and error states are always visible.
 7. **Never use `window.confirm`.** Destructive actions confirm inline.
@@ -36,14 +36,6 @@ Where the code is inconsistent, this doc states the dominant pattern and flags t
 ## Theme tokens
 
 Import `theme` from `@/styles/theme` and use tokens in styled-components. Do not hardcode colors, spacing, or radii in components.
-
-Palette colors (and `shadow.glow`) are CSS variables (`var(--color-…)`), defined in `globals.css`: the neutral palette on `:root`, the Christmas palette under `html[data-holiday='christmas']`. Use tokens only in CSS, never as JS color values (no hex math, no SVG presentation attributes), and add any new palette token to both blocks.
-
-### Christmas theme
-
-A per-device setting (cookie `christmas_theme`: `auto`, `on`, `off`; default `auto`). Auto is on during December, using the Pi's local date. The root layout reads it with `lib/holiday/readHolidaySetting` and sets `data-holiday="christmas"` on `<html>` (and the matching viewport `themeColor`), so the right palette is there on first paint. The control is `HolidayThemeSetting` at the bottom of Home (a three-option radiogroup); `lib/holiday/saveHolidayMode` writes the cookie and flips the attribute instantly, then the page refreshes. Decorations (`Snowfall`, `ChristmasLights`, the brand tree, the nav pinstripe) are always mounted but hidden by CSS unless `CHRISTMAS_SELECTOR` matches.
-
-`ChristmasLights` is a string of twinkling bulbs (red, gold, green, white, cycling) on a sagging wire; `aria-hidden`, no pointer events, static under reduced motion. It renders a fixed run of sockets and clips the overflow, so it spans any width. On phones it hangs across the top of the page, 12px below the safe-area inset so it sits clear of the blurred status-bar edge (`AppShell` `TopLights`, absolute, scrolls away, `zIndex.lights`), and `PageShell` adds 40px of top padding while the theme is active so it never covers the title. At 768+ it hangs from the bottom edge of the sticky top bar (`AppNav` `Lights`).
 
 ### Colors
 
@@ -70,7 +62,6 @@ A per-device setting (cookie `christmas_theme`: `auto`, `on`, `off`; default `au
 | `offFill` | Off-state fill inside tracks |
 | `danger`, `dangerText`, `dangerBorder`, `dangerBg` | Errors and destructive actions |
 | `warningText`, `warningBorder`, `warningBg` | Advance warnings that need action soon (Chat login expiry); the only amber in the app |
-| `festiveRed`, `festiveGreen`, `festiveGold`, `snow` | Seasonal (Christmas) decoration only: `Snowfall`, `ChristmasLights`, the brand tree, the nav pinstripe. Never for state |
 | `scrim` | Translucent bars (tab bar, sticky strips) over blur |
 | `sheetScrim` | Backdrop behind bottom sheets |
 
@@ -112,7 +103,7 @@ Nothing interactive is smaller than 44x44. Visual size may be smaller only if th
 | `maxWidth.main` | 768px | Default page column |
 | `maxWidth.wide` | 1080px | Wide pages (Home) via `<PageShell isWide>` and the nav inner width |
 
-Z-index layers: `snow` -1, `lights` 8 (Christmas light string), `banner` 9, `nav` 10, `statusBar` 20, `sheet` 30.
+Z-index layers: `banner` 9, `nav` 10, `statusBar` 20, `sheet` 30.
 
 ---
 
@@ -120,7 +111,7 @@ Z-index layers: `snow` -1, `lights` 8 (Christmas light string), `banner` 9, `nav
 
 ### AppShell (`src/app/_components/AppShell`)
 
-Rendered once in the root layout inside `RealtimeProvider`. It mounts, in order: the seasonal `Snowfall` layer (shown only while the Christmas theme is active; fixed, `zIndex.snow` = -1 so it sits behind all content, `aria-hidden`, no pointer events, flakes hidden under reduced motion), the phone-only `ChristmasLights` string at the top of the page, a fixed `StatusBarBackdrop` (height = top safe-area inset, so content never shows under the iOS status bar), `AppNav`, the page, then the global `EventBanner` and `ConnectionPill`.
+Rendered once in the root layout inside `RealtimeProvider`. It mounts, in order: a fixed `StatusBarBackdrop` (height = top safe-area inset, so content never shows under the iOS status bar), `AppNav`, the page, then the global `EventBanner` and `ConnectionPill`.
 
 ### Navigation (`AppNav`, tabs defined in `AppNav/tabs.tsx`)
 

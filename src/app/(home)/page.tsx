@@ -1,10 +1,8 @@
 import { fetchRooms, fetchRoutines } from '@/lib/clyde';
-import { readHolidaySetting } from '@/lib/holiday/readHolidaySetting';
 import { roomLabel } from '@/lib/rooms/roomLabel';
 import { sortRooms } from '@/lib/rooms/sortRooms';
 
 import Floorplan from '../_components/Floorplan';
-import HolidayThemeSetting from '../_components/HolidayThemeSetting';
 import HomeHeader from '../_components/HomeHeader';
 import RoomCard from '../_components/RoomCard';
 import PageShell from '../_components/shared/PageShell';
@@ -12,20 +10,14 @@ import { ErrorText, FaintText, Section, SectionHeading } from '../_components/sh
 import * as S from './styles';
 
 export default async function Home() {
-  const [[rooms, roomsErr], [routinesData], holiday] = await Promise.all([
-    fetchRooms(),
-    fetchRoutines(),
-    readHolidaySetting(),
-  ]);
+  const [[rooms, roomsErr], [routinesData]] = await Promise.all([fetchRooms(), fetchRoutines()]);
   const routines = routinesData?.routines ?? [];
-  const holidaySetting = <HolidayThemeSetting initialMode={holiday.mode} initialIsActive={holiday.isActive} />;
 
   if (roomsErr) {
     return (
       <PageShell>
         <HomeHeader rooms={[]} />
         <ErrorText>Failed to load rooms: {roomsErr.message}</ErrorText>
-        {holidaySetting}
       </PageShell>
     );
   }
@@ -37,7 +29,6 @@ export default async function Home() {
       <PageShell>
         <HomeHeader rooms={[]} />
         <FaintText>No rooms configured.</FaintText>
-        {holidaySetting}
       </PageShell>
     );
   }
@@ -64,7 +55,6 @@ export default async function Home() {
         <SectionHeading>Floorplan</SectionHeading>
         <Floorplan rooms={sortedRooms.map(r => ({ name: r.name, lights: r.lights }))} />
       </Section>
-      {holidaySetting}
     </PageShell>
   );
 }

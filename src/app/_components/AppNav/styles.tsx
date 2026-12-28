@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import styled from 'styled-components';
 
-import { CHRISTMAS_SELECTOR } from '@/lib/holiday/holidayMode';
 import { theme } from '@/styles/theme';
 
 export const Bar = styled.nav`
@@ -16,10 +15,6 @@ export const Bar = styled.nav`
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
 
-  ${CHRISTMAS_SELECTOR} & {
-    box-shadow: 0 -2px 0 -1px ${theme.colors.festiveRed};
-  }
-
   @media (min-width: ${theme.breakpoint.tablet}) {
     position: sticky;
     inset: 0 0 auto 0;
@@ -27,22 +22,6 @@ export const Bar = styled.nav`
     padding-top: env(safe-area-inset-top, 0px);
     border-top: none;
     border-bottom: 1px solid ${theme.colors.borderSubtle};
-
-    ${CHRISTMAS_SELECTOR} & {
-      box-shadow: 0 2px 0 -1px ${theme.colors.festiveRed};
-    }
-  }
-`;
-
-// Desktop only: the light string hangs from the bottom edge of the top bar
-export const Lights = styled.div`
-  display: none;
-
-  @media (min-width: ${theme.breakpoint.tablet}) {
-    display: block;
-    position: absolute;
-    inset: 100% 0 auto 0;
-    pointer-events: none;
   }
 `;
 
@@ -66,36 +45,7 @@ export const Brand = styled.span`
   letter-spacing: -0.01em;
 
   @media (min-width: ${theme.breakpoint.tablet}) {
-    display: flex;
-    align-items: center;
-    gap: ${theme.spacing.sm};
-  }
-`;
-
-export const BrandTree = styled.svg`
-  display: none;
-  width: 24px;
-  height: 24px;
-  flex: none;
-
-  ${CHRISTMAS_SELECTOR} & {
     display: block;
-  }
-
-  .star {
-    fill: ${theme.colors.festiveGold};
-  }
-
-  .tree {
-    fill: ${theme.colors.festiveGreen};
-  }
-
-  .trunk {
-    fill: ${theme.colors.borderStrong};
-  }
-
-  .bauble {
-    fill: ${theme.colors.festiveRed};
   }
 `;
 
